@@ -618,6 +618,23 @@
         <!-- SERVICES TAB -->
         <div id="tab-services" class="hidden-custom space-y-6">
             <h2 class="text-2xl font-bold text-gray-800">সেবা ম্যানেজমেন্ট (পর্যটন/শিক্ষা)</h2>
+            <div class="card border-yellow-200 bg-yellow-50 p-5">
+                <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                    <div><h3 class="font-bold text-yellow-900"><i class="fa-solid fa-school mr-2"></i>শিক্ষা সেন্টার — পূর্ণ নিয়ন্ত্রণ</h3><p class="mt-1 max-w-3xl text-xs leading-5 text-yellow-800">Native App-এর শিক্ষা tab-এর চারটি তালিকা এখানে আলাদাভাবে যোগ, সম্পাদনা, যাচাই, প্রকাশ ও মুছে ফেলা যাবে। ব্যবহারকারীদের পাঠানো শিক্ষা তথ্য আগে যাচাই করুন, তারপর প্রকাশ করুন।</p></div>
+                    <span id="education-admin-summary" class="rounded-full bg-white px-3 py-1 text-xs font-bold text-yellow-800 shadow-sm">লোড হচ্ছে…</span>
+                </div>
+                <div class="flex flex-wrap gap-2 border-b border-yellow-200 pb-3">
+                    <button onclick="switchEducationTab('institutions')" id="education-tab-institutions" class="rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white">প্রতিষ্ঠান</button>
+                    <button onclick="switchEducationTab('tutors')" id="education-tab-tutors" class="rounded-lg border bg-white px-3 py-2 text-xs font-bold text-gray-700">গৃহশিক্ষক</button>
+                    <button onclick="switchEducationTab('notices')" id="education-tab-notices" class="rounded-lg border bg-white px-3 py-2 text-xs font-bold text-gray-700">নোটিশ ও ভর্তি</button>
+                    <button onclick="switchEducationTab('scholarships')" id="education-tab-scholarships" class="rounded-lg border bg-white px-3 py-2 text-xs font-bold text-gray-700">বৃত্তি</button>
+                    <button onclick="switchEducationTab('contributions')" id="education-tab-contributions" class="rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-800">User submissions <span id="education-contribution-count" class="ml-1 rounded-full bg-purple-200 px-1.5">0</span></button>
+                </div>
+                <div id="education-entry-form" class="mt-4 rounded-xl border border-yellow-200 bg-white p-4"></div>
+                <div id="education-contribution-panel" class="hidden-custom mt-4"></div>
+                <div class="mt-5 flex items-center justify-between gap-2"><h4 id="education-list-title" class="font-bold text-gray-800">প্রতিষ্ঠানের তালিকা</h4><button onclick="loadEducationAdmin()" class="rounded-lg border bg-white px-3 py-2 text-xs font-bold text-blue-700"><i class="fa-solid fa-rotate-right mr-1"></i>রিফ্রেশ</button></div>
+                <div id="education-admin-list" class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2"></div>
+            </div>
             <div class="card border-indigo-100 bg-indigo-50 p-5">
                 <div class="mb-4"><h3 class="font-bold text-indigo-900">ক্যাটাগরি তৈরি ও পরিচালনা</h3><p class="mt-1 text-xs leading-5 text-indigo-800">নতুন service category যোগ করলে সেটি dropdown এবং Native App-এর সেবা তালিকায় দেখা যাবে। পর্যটনের built-in category মুছবেন না।</p></div>
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-[180px_1fr_1fr_auto]">
@@ -2230,6 +2247,95 @@
         });
     };
 
+    const educationTabs = {
+        institutions: { title: 'প্রতিষ্ঠানের তালিকা', path: 'services/education/institutions', color: 'green', fields: [
+            ['name', 'প্রতিষ্ঠানের নাম *', 'যেমন: পাথরঘাটা সরকারি কলেজ'], ['type', 'প্রতিষ্ঠানের ধরন', 'স্কুল / কলেজ / মাদ্রাসা'], ['head', 'প্রধান/অধ্যক্ষ', 'নাম'], ['address', 'ঠিকানা/এলাকা', 'পাথরঘাটা সদর'], ['phone', 'ফোন', '01XXXXXXXXX'], ['website', 'ওয়েবসাইট/ফেসবুক লিংক', 'https://...']
+        ]},
+        tutors: { title: 'গৃহশিক্ষকের তালিকা', path: 'services/education/tutors', color: 'blue', fields: [
+            ['name', 'শিক্ষকের নাম *', 'নাম'], ['qualification', 'যোগ্যতা', 'যেমন: BSc / MSc'], ['area', 'এলাকা/গ্রাম', 'পাথরঘাটা সদর'], ['subject', 'বিষয়', 'গণিত / ইংরেজি / বিজ্ঞান / ICT'], ['classes', 'যে class পড়ান', '৬ষ্ঠ-১০ম'], ['fee', 'মাসিক fee', 'যেমন: ২০০০ টাকা'], ['phone', 'ফোন', '01XXXXXXXXX']
+        ]},
+        notices: { title: 'নোটিশ ও ভর্তি তালিকা', path: 'services/education/notices', color: 'orange', fields: [
+            ['title', 'নোটিশ/ভর্তি শিরোনাম *', 'ভর্তি বিজ্ঞপ্তি'], ['description', 'বিস্তারিত তথ্য *', 'পরীক্ষা, ভর্তি বা deadline-এর তথ্য'], ['institution', 'প্রতিষ্ঠান/ট্যাগ', 'প্রতিষ্ঠানের নাম'], ['deadline', 'শেষ তারিখ', 'দিন-মাস-বছর'], ['link', 'বিস্তারিত লিংক', 'https://...']
+        ]},
+        scholarships: { title: 'বৃত্তি ও উপবৃত্তির তালিকা', path: 'services/education/scholarships', color: 'purple', fields: [
+            ['title', 'বৃত্তির নাম *', 'বৃত্তির শিরোনাম'], ['description', 'বিস্তারিত তথ্য *', 'আবেদন পদ্ধতি ও সুযোগ-সুবিধা'], ['eligibility', 'যোগ্যতা/কারা পাবেন', 'শ্রেণি, ফলাফল বা আয়-শর্ত'], ['deadline', 'আবেদনের শেষ তারিখ', 'দিন-মাস-বছর'], ['link', 'আবেদনের লিংক', 'https://...']
+        ]}
+    };
+    let activeEducationTab = 'institutions';
+    let educationAdminRows = {};
+    let educationContributionRows = {};
+    let educationEditingId = '';
+    const educationText = (value) => String(value ?? '').trim();
+    const educationSafeUrl = (value) => { const url = educationText(value); return !url || /^https:\/\//i.test(url) ? url : ''; };
+    const educationStamp = (value) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? new Date(n).toLocaleString('bn-BD') : 'সময় উল্লেখ নেই'; };
+    const educationTypeLabel = { institution: 'প্রতিষ্ঠান', tutor: 'গৃহশিক্ষক', notice: 'নোটিশ/ভর্তি', scholarship: 'বৃত্তি' };
+
+    window.switchEducationTab = (tab) => {
+        if (tab !== 'contributions' && !educationTabs[tab]) return;
+        activeEducationTab = tab;
+        educationEditingId = '';
+        Object.keys(educationTabs).forEach((key) => {
+            const button = document.getElementById(`education-tab-${key}`);
+            if (button) button.className = `rounded-lg px-3 py-2 text-xs font-bold ${tab === key ? 'bg-green-700 text-white' : 'border bg-white text-gray-700'}`;
+        });
+        const contributionButton = document.getElementById('education-tab-contributions');
+        if (contributionButton) contributionButton.className = `rounded-lg px-3 py-2 text-xs font-bold ${tab === 'contributions' ? 'bg-purple-700 text-white' : 'border border-purple-200 bg-purple-50 text-purple-800'}`;
+        document.getElementById('education-entry-form')?.classList.toggle('hidden-custom', tab === 'contributions');
+        document.getElementById('education-contribution-panel')?.classList.toggle('hidden-custom', tab !== 'contributions');
+        document.getElementById('education-list-title').textContent = tab === 'contributions' ? 'ব্যবহারকারীদের পাঠানো শিক্ষা তথ্য' : educationTabs[tab].title;
+        if (tab === 'contributions') renderEducationContributions(); else { renderEducationForm(); renderEducationRows(); }
+        void loadEducationAdmin();
+    };
+
+    function renderEducationForm(item = {}) {
+        const form = document.getElementById('education-entry-form');
+        if (!form || activeEducationTab === 'contributions') return;
+        const config = educationTabs[activeEducationTab];
+        form.innerHTML = `<div class="mb-3 flex items-center justify-between gap-2"><div><h4 class="font-bold text-gray-800">${educationEditingId ? 'তথ্য সম্পাদনা করুন' : 'নতুন তথ্য যোগ করুন'}</h4><p class="mt-1 text-xs text-gray-500">এই রেকর্ড সরাসরি Native App-এর ${escapeHTML(config.title)}-এ দেখা যাবে।</p></div>${educationEditingId ? '<button onclick="cancelEducationEdit()" class="rounded-lg border px-3 py-2 text-xs font-bold text-gray-600">বাতিল</button>' : ''}</div><div class="grid grid-cols-1 gap-3 md:grid-cols-2">${config.fields.map(([key, label, placeholder]) => `<label class="block text-xs font-bold text-gray-600">${escapeHTML(label)}<input id="education-field-${key}" maxlength="2000" value="${escapeHTML(item[key] || '')}" placeholder="${escapeHTML(placeholder)}" class="mt-1 w-full rounded-lg border bg-gray-50 p-3 text-sm"></label>`).join('')}</div><label class="mt-3 flex items-center gap-2 text-xs font-bold text-gray-700"><input id="education-field-verified" type="checkbox" ${item.verified === true ? 'checked' : ''} class="h-4 w-4"> যাচাই করা তথ্য হিসেবে চিহ্নিত করুন</label><button onclick="saveEducationAdminRecord()" id="education-save-button" class="mt-4 rounded-lg bg-green-700 px-5 py-3 text-sm font-bold text-white hover:bg-green-800">${educationEditingId ? 'আপডেট করুন' : 'প্রকাশ করুন'}</button>`;
+    }
+    function educationFormValue(key) { return document.getElementById(`education-field-${key}`)?.value?.trim() || ''; }
+    window.cancelEducationEdit = () => { educationEditingId = ''; renderEducationForm(); };
+    window.editEducationAdminRecord = (id) => { const item = educationAdminRows[id]; if (!item) return alert('রেকর্ড পাওয়া যায়নি।'); educationEditingId = id; renderEducationForm(item); document.getElementById('education-entry-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    window.deleteEducationAdminRecord = async (id) => { if (!educationAdminRows[id] || !confirm('এই শিক্ষা তথ্যটি মুছে ফেলবেন?')) return; try { await remove(ref(db, `${educationTabs[activeEducationTab].path}/${id}`)); await writeAdminAudit('education_record_deleted', `${educationTabs[activeEducationTab].path}/${id}`, educationAdminRows[id], null, 'Education record deletion'); alert('শিক্ষা তথ্য মুছে ফেলা হয়েছে।'); await loadEducationAdmin(); } catch (error) { alert(`মুছে ফেলা যায়নি: ${error.message || 'Firebase Rules যাচাই করুন।'}`); } };
+    window.saveEducationAdminRecord = async () => {
+        if (activeEducationTab === 'contributions') return;
+        const config = educationTabs[activeEducationTab];
+        const payload = {};
+        config.fields.forEach(([key]) => { payload[key] = educationFormValue(key); });
+        if (config.fields.some(([key, label]) => label.includes('*') && !payload[key])) return alert('চিহ্নিত আবশ্যিক ঘরগুলো পূরণ করুন।');
+        for (const key of ['website', 'link']) if (payload[key] && !educationSafeUrl(payload[key])) return alert('লিংক অবশ্যই https:// দিয়ে শুরু হবে।');
+        payload.verified = document.getElementById('education-field-verified')?.checked === true;
+        payload.updatedAt = Date.now();
+        const id = educationEditingId;
+        const target = id ? ref(db, `${config.path}/${id}`) : push(ref(db, config.path));
+        try { const before = id ? educationAdminRows[id] : null; if (id) await update(target, payload); else await set(target, payload); await writeAdminAudit(id ? 'education_record_updated' : 'education_record_created', `${config.path}/${id || target.key}`, before, payload, 'Education admin content management'); alert(id ? 'শিক্ষা তথ্য আপডেট হয়েছে।' : 'শিক্ষা তথ্য প্রকাশ হয়েছে।'); educationEditingId = ''; await loadEducationAdmin(); } catch (error) { alert(`শিক্ষা তথ্য সেভ হয়নি: ${error.message || 'Firebase Rules যাচাই করুন।'}`); }
+    };
+    function renderEducationRows() {
+        const list = document.getElementById('education-admin-list'); if (!list || activeEducationTab === 'contributions') return;
+        const rows = Object.entries(educationAdminRows).filter(([, item]) => item && typeof item === 'object');
+        if (!rows.length) { list.innerHTML = '<p class="col-span-2 rounded-xl border border-dashed bg-white p-6 text-center text-sm text-gray-500">এই তালিকায় এখনো কোনো তথ্য নেই। উপরের ফর্ম থেকে যোগ করুন।</p>'; return; }
+        list.innerHTML = rows.sort((a,b) => Number(b[1].updatedAt || b[1].timestamp || 0) - Number(a[1].updatedAt || a[1].timestamp || 0)).map(([id,item]) => { const title = item.title || item.name || 'শিরোনাম নেই'; const detail = item.description || item.details || [item.type,item.qualification,item.subject,item.eligibility].filter(Boolean).join(' · '); return `<article class="rounded-xl border bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-3"><div><h4 class="font-bold text-gray-900">${escapeHTML(title)}</h4><p class="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-gray-600">${escapeHTML(detail || 'বিস্তারিত নেই')}</p></div>${item.verified === true ? '<span class="rounded-full bg-green-100 px-2 py-1 text-[10px] font-bold text-green-700">যাচাইকৃত</span>' : ''}</div><p class="mt-2 text-xs text-gray-500">${escapeHTML([item.address || item.area, item.phone, item.deadline || item.link].filter(Boolean).join(' · '))}</p><div class="mt-3 flex gap-2 border-t pt-3"><button onclick="editEducationAdminRecord('${escapeHTML(id)}')" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">এডিট</button><button onclick="deleteEducationAdminRecord('${escapeHTML(id)}')" class="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-600">মুছুন</button></div></article>`; }).join('');
+    }
+    function renderEducationContributions() {
+        const panel = document.getElementById('education-contribution-panel'); if (!panel) return;
+        const rows = Object.entries(educationContributionRows).filter(([, item]) => item && typeof item === 'object').sort((a,b) => Number(b[1].timestamp || 0) - Number(a[1].timestamp || 0));
+        const pending = rows.filter(([, item]) => String(item.status || 'pending') === 'pending');
+        document.getElementById('education-contribution-count').textContent = String(pending.length);
+        if (!rows.length) { panel.innerHTML = '<p class="rounded-xl border border-dashed bg-white p-6 text-center text-sm text-gray-500">কোনো user submission নেই।</p>'; return; }
+        panel.innerHTML = rows.map(([id,item]) => { const pendingItem = String(item.status || 'pending') === 'pending'; return `<article class="mb-3 rounded-xl border ${pendingItem ? 'border-purple-200' : 'border-gray-200'} bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-2"><span class="rounded-full bg-purple-100 px-2 py-1 text-[11px] font-bold text-purple-800">${escapeHTML(educationTypeLabel[item.type] || item.typeLabel || 'শিক্ষা তথ্য')}</span><span class="text-[11px] text-gray-400">${escapeHTML(educationStamp(item.timestamp))}</span></div><h4 class="mt-3 font-bold text-gray-900">${escapeHTML(item.title || 'শিরোনাম নেই')}</h4><p class="mt-2 whitespace-pre-wrap break-words text-sm leading-5 text-gray-700">${escapeHTML(item.details || 'বিস্তারিত নেই')}</p><p class="mt-2 text-xs text-gray-600">${escapeHTML([item.area,item.phone,item.deadline].filter(Boolean).join(' · '))}</p><p class="mt-2 text-[11px] text-gray-400">জমাদাতা: ${escapeHTML(item.author || 'নাম নেই')} · ${escapeHTML(item.uid || 'UID নেই')} · অবস্থা: ${escapeHTML(item.status || 'pending')}</p>${pendingItem ? `<div class="mt-3 flex flex-wrap gap-2 border-t pt-3"><button onclick="decideEducationContribution('${escapeHTML(id)}','approve')" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">অনুমোদন ও প্রকাশ</button><button onclick="decideEducationContribution('${escapeHTML(id)}','reject')" class="rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white">প্রত্যাখ্যান</button></div>` : ''}</article>`; }).join('');
+    }
+    window.decideEducationContribution = async (id, decision) => {
+        const request = educationContributionRows[id]; if (!request || String(request.status || 'pending') !== 'pending') return alert('এই submission আর অপেক্ষমাণ নেই।');
+        const verb = decision === 'approve' ? 'অনুমোদন করে Native App-এ প্রকাশ' : 'প্রত্যাখ্যান'; if (!confirm(`“${request.title || 'এই শিক্ষা তথ্য'}” ${verb} করবেন?`)) return;
+        try { const user = auth.currentUser; if (!user) throw new Error('Admin session নেই।'); const now = Date.now(); const updates = {}; const requestPath = `education_contribution_requests/${id}`; const nextStatus = decision === 'approve' ? 'approved' : 'rejected'; updates[`${requestPath}/status`] = nextStatus; updates[`${requestPath}/reviewedAt`] = now; updates[`${requestPath}/reviewedBy`] = user.uid; updates[`${requestPath}/moderationStatus`] = nextStatus;
+            if (decision === 'approve') { const publicId = `contribution-${id}`; const type = educationTypeLabel[request.type] ? request.type : 'notice'; const details = educationText(request.details); let record = { updatedAt: now, sourceRequestId: id, verified: true }; if (type === 'institution') record = { ...record, name: educationText(request.title), type: 'কমিউনিটি প্রস্তাব', address: educationText(request.area), phone: educationText(request.phone) }; else if (type === 'tutor') record = { ...record, name: educationText(request.title), qualification: details, area: educationText(request.area), phone: educationText(request.phone) }; else if (type === 'scholarship') record = { ...record, title: educationText(request.title), description: details, eligibility: educationText(request.area), deadline: educationText(request.deadline), link: educationSafeUrl(request.phone) }; else record = { ...record, title: educationText(request.title), description: details, institution: educationText(request.area), deadline: educationText(request.deadline), link: educationSafeUrl(request.phone), timestamp: now }; updates[`services/education/${type === 'institution' ? 'institutions' : type === 'tutor' ? 'tutors' : type === 'scholarship' ? 'scholarships' : 'notices'}/${publicId}`] = record; updates[`${requestPath}/publicRecordId`] = publicId; }
+            await update(ref(db), updates); await writeAdminAudit(`education_contribution_${decision}`, requestPath, request, { status: nextStatus }, 'Education user submission review'); alert(decision === 'approve' ? 'শিক্ষা তথ্য অনুমোদিত হয়ে Native App-এ প্রকাশ হয়েছে।' : 'শিক্ষা submission প্রত্যাখ্যান করা হয়েছে।'); await loadEducationAdmin();
+        } catch (error) { alert(`সিদ্ধান্ত সংরক্ষণ হয়নি: ${error.message || 'Firebase Rules যাচাই করুন।'}`); }
+    };
+    window.loadEducationAdmin = async () => {
+        try { const [institutionSnap, tutorSnap, noticeSnap, scholarshipSnap, contributionSnap] = await Promise.all(Object.values(educationTabs).map((config) => get(ref(db, config.path))).concat([get(ref(db, 'education_contribution_requests'))])); const snapshots = [institutionSnap, tutorSnap, noticeSnap, scholarshipSnap]; if (activeEducationTab !== 'contributions') educationAdminRows = snapshots[Object.keys(educationTabs).indexOf(activeEducationTab)].val() || {}; educationContributionRows = contributionSnap.val() || {}; const pending = Object.values(educationContributionRows).filter((item) => item && String(item.status || 'pending') === 'pending').length; document.getElementById('education-admin-summary').textContent = `${pending}টি pending submission`; renderEducationForm(); if (activeEducationTab === 'contributions') renderEducationContributions(); else renderEducationRows(); } catch (error) { document.getElementById('education-admin-list').innerHTML = `<p class="col-span-2 rounded-xl bg-red-50 p-5 text-center text-sm text-red-700">শিক্ষা তথ্য লোড হয়নি: ${escapeHTML(error.message || 'Firebase Rules যাচাই করুন।')}</p>`; }
+    };
+
     const builtInServiceCategories = [
         { id: 'blood', title: 'রক্তদান', detail: 'রক্তদাতা ও জরুরি অনুরোধ', icon: 'water-outline', color: '#DC2626' },
         { id: 'emergency', title: 'জরুরি এলার্ট', detail: 'জরুরি তথ্য ও সহায়তা', icon: 'warning-outline', color: '#B91C1C' },
@@ -3631,7 +3737,7 @@
                 targetMenu.classList.add('active', 'bg-green-100', 'text-green-700');
             }
         }
-        if (id === 'services' && typeof window.loadServiceCategories === 'function') void window.loadServiceCategories();
+        if (id === 'services' && typeof window.loadServiceCategories === 'function') { void window.loadServiceCategories(); void window.loadEducationAdmin(); }
     }
 </script>
 
